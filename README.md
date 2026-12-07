@@ -25,6 +25,7 @@ image files, the release notes and the guides. Furnace is made by Hollowgate Tec
 
 - **Download:** the [releases page](https://github.com/MahammadRahimov/furnace-releases/releases).
 - **Deploy step by step:** the [deployment guides](docs/deploy/README.md).
+- **Update to a new version:** the [update guide](docs/UPDATE.md) (follower first, the checks after, the way back).
 - **Report a problem or ask a question:** open an
   [issue](https://github.com/MahammadRahimov/furnace-releases/issues). Say which version and which system you use,
   and add the output of `sudo furnace status` (remove tokens, passwords and real IPs first).
@@ -1379,6 +1380,9 @@ Logs: `journalctl -u furnace-api`, `/var/log/nginx/furnace-access.log`.
 Nothing updates by itself. You decide when, and only Furnace changes: the other programs on the server stay as
 they are. Each release has notes on the [releases page](https://github.com/MahammadRahimov/furnace-releases/releases):
 read them before you update.
+
+**Step by step, with the order (follower first), the checks after and the way back:** the
+[update guide](docs/UPDATE.md).
 
 ### 12.1 Update Furnace (packages)
 
