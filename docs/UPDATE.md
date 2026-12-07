@@ -92,7 +92,7 @@ The file `.env` in the Furnace folder (for example `~/furnace`) has the line `FU
 
 ```bash
 cd ~/furnace
-sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=VERSION/' .env     # VERSION: the new version, for example 0.11.1
+sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=VERSION/' .env     # VERSION: the new version, for example 0.12.0
 sudo docker compose pull && sudo docker compose up -d
 sudo docker exec furnace furnace status                               # the new version, Role: follower
 ```
@@ -119,8 +119,23 @@ sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=VERSION/' .env
 sudo docker compose up -d
 ```
 
+<!-- 0.12 web interface: begin -->
+## 4. From 0.12.0 on: the web interface
 
-## 4. After the update: check
+Version 0.12.0 adds a web page at `https://SHARED_IP/ui/`. **It stays off after the update**, so nothing changes
+for anyone until you turn it on. To turn it on, on the **leader** only:
+
+```bash
+sudo furnace web enable                    # packages
+sudo docker exec furnace furnace web enable     # Docker
+```
+
+It makes the user `admin` and shows a temporary password **once**. Open `https://SHARED_IP/ui/`, sign in, and
+choose your own password. The follower gets the switch and the users by itself within 20 seconds.
+To turn it off again: `furnace web disable` (the web users are kept).
+<!-- 0.12 web interface: end -->
+
+## 5. After the update: check
 
 On **both** servers:
 
@@ -138,7 +153,7 @@ Lists**, open the list, **Test Source URL**. The list addresses and the firewall
 From your **SOAR**: block and unblock a test entry, or wait for its next change and see it in
 `sudo furnace status` (Docker: `sudo docker exec furnace furnace status`).
 
-## 5. Going back to the version before
+## 6. Going back to the version before
 
 If something is wrong after the update, go back **on both servers**, the follower first as always (the data
 stays as it is):
@@ -160,7 +175,7 @@ sudo docker compose up -d
 The database is kept. New versions only add tables and columns, so the older version reads it as before. The copy
 from before the update is in `/var/lib/furnace-upgrade/` (packages) or `~/furnace/data/version-backups/` (Docker).
 
-## 6. Coming from 0.9 or 0.10
+## 7. Coming from 0.9 or 0.10
 
 0.9 and 0.10 do not have `furnace upgrade`. The update to 0.11.0 is the last one by hand; after it, use this guide.
 First the server or host **without** the shared IP (the follower), then the other one.

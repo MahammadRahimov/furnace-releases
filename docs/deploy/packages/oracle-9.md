@@ -1,4 +1,4 @@
-# Furnace 0.11.0 on Oracle Linux 9: the .rpm package
+# Furnace 0.12.0 on Oracle Linux 9: the .rpm package
 
 [All guides](../README.md) · Same system, other ways: [Docker, keepalived in the container](../docker/oracle-9.md) · [Docker, keepalived on the host](../docker-host-keepalived/oracle-9.md)
 
@@ -65,7 +65,7 @@ shared IP at the same time ("split brain"). Ask for "IP protocol 112", not a por
 
 ### What is special on Oracle Linux 9
 
-- **Package:** `furnace-0.11.0-1.noarch.rpm`, installed with `dnf`. It pulls in nginx, keepalived, Python, OpenSSL, curl, SQLite and
+- **Package:** `furnace-0.12.0-1.noarch.rpm`, installed with `dnf`. It pulls in nginx, keepalived, Python, OpenSSL, curl, SQLite and
   firewalld and `policycoreutils-python-utils` (for SELinux) from the Oracle Linux 9 mirror.
   Flask and gunicorn are inside the Furnace package.
 - **Host firewall:** `firewalld` (running by default).
@@ -162,17 +162,17 @@ SELinux is **Enforcing** by default on Oracle Linux 9. Keep it as it is. Setup h
 
 ```bash
 cd ~
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/furnace-0.11.0-1.noarch.rpm
-ls -l furnace-0.11.0-1.noarch.rpm
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace-0.12.0-1.noarch.rpm
+ls -l furnace-0.12.0-1.noarch.rpm
 ```
 
 No direct internet on the server? Download it on your PC from <https://github.com/MahammadRahimov/furnace-releases/releases>
-(release v0.11.0) and copy it over: `scp furnace-0.11.0-1.noarch.rpm you@192.0.2.11:~/`.
+(release v0.12.0) and copy it over: `scp furnace-0.12.0-1.noarch.rpm you@192.0.2.11:~/`.
 
 ### A8. Install the package
 
 ```bash
-sudo dnf install ./furnace-0.11.0-1.noarch.rpm
+sudo dnf install ./furnace-0.12.0-1.noarch.rpm
 ```
 
 dnf shows the extra packages it will install and asks *Is this ok* / *Do you want to continue*: answer `y`.
@@ -317,7 +317,7 @@ sudo furnace status
 ```
 
 ```text
-Furnace 0.11.0
+Furnace 0.12.0
 Role:     leader (this server owns the shared IP 192.0.2.10)
 Server:   192.0.2.11 on ens192, other server 192.0.2.12
 
@@ -456,14 +456,14 @@ SELinux is **Enforcing** by default on Oracle Linux 9. Keep it as it is. Setup h
 
 ```bash
 cd ~
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/furnace-0.11.0-1.noarch.rpm
-ls -l furnace-0.11.0-1.noarch.rpm
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace-0.12.0-1.noarch.rpm
+ls -l furnace-0.12.0-1.noarch.rpm
 ```
 
 ### B8. Install the package
 
 ```bash
-sudo dnf install ./furnace-0.11.0-1.noarch.rpm
+sudo dnf install ./furnace-0.12.0-1.noarch.rpm
 ```
 
 Answer `y`. Nothing starts yet.
@@ -530,7 +530,7 @@ sudo furnace status
 ```
 
 ```text
-Furnace 0.11.0
+Furnace 0.12.0
 Role:     follower (the shared IP 192.0.2.10 is on the other server, 192.0.2.11)
 Server:   192.0.2.12 on ens192, other server 192.0.2.11
 
@@ -735,7 +735,7 @@ you want to set up host B again without a join code. Otherwise:
 sudo rm /root/furnace-peer-bundle.tar.gz
 ```
 
-Delete the package files too, if you like: `rm ~/furnace-0.11.0-1.noarch.rpm` (on both).
+Delete the package files too, if you like: `rm ~/furnace-0.12.0-1.noarch.rpm` (on both).
 
 ## Part 4. The same without questions (automation)
 
@@ -760,13 +760,13 @@ HOST_FIREWALL=firewalld       # needed only to let setup turn on a firewall that
 
 ```bash
 # host A
-sudo dnf install -y ./furnace-0.11.0-1.noarch.rpm
+sudo dnf install -y ./furnace-0.12.0-1.noarch.rpm
 sudo furnace setup --check --config config.env    # shows what it would do, changes nothing
 sudo furnace setup --config config.env
 sudo furnace join-code                            # copy the code
 
 # host B: the same file, plus the code (used once, never saved)
-sudo dnf install -y ./furnace-0.11.0-1.noarch.rpm
+sudo dnf install -y ./furnace-0.12.0-1.noarch.rpm
 echo 'JOIN_CODE=FJ1-...' >> config.env
 sudo furnace setup --config config.env
 ```
@@ -833,11 +833,12 @@ sudo furnace repo add          # from now on: sudo furnace upgrade
 
 The package runs `furnace setup --upgrade` by itself: no questions, data and secrets kept, the shared IP does not
 move. `dnf` shows the version as `1:0.11.0` (the `1:` keeps Furnace newer than other programs called
-`furnace`); `furnace version` shows `0.11.0`.
+`furnace`); `furnace version` shows `0.11.0`. When both run 0.11.0, update to 0.12.0 as above (`sudo furnace upgrade`,
+the host without the shared IP first).
 - **From 0.9:** the servers copy over HTTPS only, and the update removes the old SSH copy login (`furnace-sync`).
   Your own SSH rule stays. `setup.conf` gets the new IP names (`LEADER_IP`, `FOLLOWER_IP`).
 - **From 0.7 or older:** the update keeps the SSH backup copy on, because a 0.7 server can copy only over SSH.
-  When both run 0.11.0, turn it off: `sudo furnace setup` on both, answer `no` to the SSH backup question.
+  When both run 0.12.0, turn it off: `sudo furnace setup` on both, answer `no` to the SSH backup question.
 
 ### Uninstall
 

@@ -202,7 +202,24 @@ Example of a refusal:
 | GET | `/edl/blocklist.txt` | list login | Blocked IPs, one per line |
 | GET | `/edl/domains.txt` | list login | Blocked domains, one per line |
 | GET | `/edl/urls.txt` | list login | Blocked URLs, one per line |
+| GET | `/api/v1/lists` | blocklist read | The lists (default and custom): type, entries, expiry, address (0.12) |
+| GET | `/edl/lists/<name>.txt` | list login (if allowed to read that list) | One custom list, one value per line (0.12) |
 | GET | `/health` | none (servers only) | Health and role |
+
+**Custom lists (0.12).** Every block, look-up, unblock and bulk call above takes an optional list name: `"list":
+"c2-servers"` in the JSON body, or `?list=c2-servers`. Without it (or with `"default"`) the call works on the default
+list exactly as before. A list that does not exist, or a list of another type, is refused with `422` and
+`reason_code: unknown_list`. The answers name the list (`"list": "c2-servers"`). A look-up without a list name also
+says in which lists the value is now (`"lists": ["default", "c2-servers"]`). Each list is served only at its own
+address; there is no address that serves several lists together. The lists are made by the admin (`furnace list`,
+README section 7.6, or the web page), not through the API.
+
+**A disabled list (0.12).** An admin can disable a custom list (`furnace list disable NAME` or the web page). Its
+address then serves an **empty** list (200, no lines), so the firewalls stop blocking its entries. The entries are
+kept: blocks into a disabled list are **accepted** (`201`) and stored, with `"list_disabled": true` and a message
+that says the list is disabled; unblocks, look-ups, bulk uploads, the whitelist and the expiry work as usual. When
+the list is enabled again its address serves every entry, also those added while it was disabled.
+`GET /api/v1/lists` shows `"disabled": true` for it. The 3 default lists cannot be disabled.
 
 ## 7. Blocked IPs
 

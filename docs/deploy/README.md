@@ -1,4 +1,4 @@
-# Deployment guides (Furnace 0.11.0)
+# Deployment guides (Furnace 0.12.0)
 
 Furnace runs on **two hosts**: a leader (host A) and a follower (host B). A **shared IP** moves to the host that is
 alive. The firewall that downloads the lists and the SOAR that calls the API always use the shared IP.
@@ -43,7 +43,8 @@ Close systems use the guide of their twin:
 - **RHEL 10, Rocky Linux 10, Oracle Linux 10, CentOS Stream 10**: the AlmaLinux 10 guides.
 - **Fedora 41 and newer**: the Fedora 42 guides.
 
-The packages are tested on all 11 systems above in every release. The Docker container is the same image everywhere;
+Furnace supports the 11 systems above; the notes of each release say on which systems that release was tested.
+The Docker container is the same image everywhere;
 the guides differ in how Docker, the host firewall, SELinux and keepalived are set up on each system.
 
 ## The example addresses

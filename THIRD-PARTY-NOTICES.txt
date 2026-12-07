@@ -23,6 +23,11 @@ Public Suffix List, in /usr/lib/furnace/furnace/public_suffix_list.dat
   Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/). The file is its own source form, unchanged.
   It comes from https://publicsuffix.org/list/public_suffix_list.dat.
 
+IBM Plex Sans and IBM Plex Mono fonts (web interface), in /usr/lib/furnace/furnace/webui/plex-*.woff2
+  SIL Open Font License 1.1, Copyright 2017 IBM Corp. with Reserved Font Name "Plex". The full license is in
+  /usr/lib/furnace/furnace/webui/LICENSE-IBM-Plex.txt. The files are the unchanged Latin subsets from
+  https://github.com/IBM/plex (as packaged by Fontsource).
+
 Docker image only: the image is built on Debian 12 (debian:12-slim) and includes Debian packages, for example
 python3, nginx, keepalived, openssl, curl and sqlite3. Their licenses are in /usr/share/doc/<package>/copyright
 inside the image. Their source code is on https://sources.debian.org (the versions are listed by

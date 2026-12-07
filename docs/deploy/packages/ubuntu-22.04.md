@@ -1,4 +1,4 @@
-# Furnace 0.11.0 on Ubuntu 22.04: the .deb package
+# Furnace 0.12.0 on Ubuntu 22.04: the .deb package
 
 [All guides](../README.md) · Same system, other ways: [Docker, keepalived in the container](../docker/ubuntu-22.04.md) · [Docker, keepalived on the host](../docker-host-keepalived/ubuntu-22.04.md)
 
@@ -63,7 +63,7 @@ shared IP at the same time ("split brain"). Ask for "IP protocol 112", not a por
 
 ### What is special on Ubuntu 22.04
 
-- **Package:** `furnace_0.11.0_all.deb`, installed with `apt`. It pulls in nginx, keepalived, Python, OpenSSL, curl, SQLite and
+- **Package:** `furnace_0.12.0_all.deb`, installed with `apt`. It pulls in nginx, keepalived, Python, OpenSSL, curl, SQLite and
   ufw from the Ubuntu 22.04 mirror.
   Flask and gunicorn are inside the Furnace package.
 - **Host firewall:** `ufw` (off by default).
@@ -156,17 +156,17 @@ Do **not** turn on firewalld on Ubuntu 22.04 while ufw is on. Starting firewalld
 
 ```bash
 cd ~
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/furnace_0.11.0_all.deb
-ls -l furnace_0.11.0_all.deb
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace_0.12.0_all.deb
+ls -l furnace_0.12.0_all.deb
 ```
 
 No direct internet on the server? Download it on your PC from <https://github.com/MahammadRahimov/furnace-releases/releases>
-(release v0.11.0) and copy it over: `scp furnace_0.11.0_all.deb you@192.0.2.11:~/`.
+(release v0.12.0) and copy it over: `scp furnace_0.12.0_all.deb you@192.0.2.11:~/`.
 
 ### A7. Install the package
 
 ```bash
-sudo apt install ./furnace_0.11.0_all.deb
+sudo apt install ./furnace_0.12.0_all.deb
 ```
 
 apt shows the extra packages it will install and asks *Is this ok* / *Do you want to continue*: answer `y`.
@@ -311,7 +311,7 @@ sudo furnace status
 ```
 
 ```text
-Furnace 0.11.0
+Furnace 0.12.0
 Role:     leader (this server owns the shared IP 192.0.2.10)
 Server:   192.0.2.11 on ens192, other server 192.0.2.12
 
@@ -456,14 +456,14 @@ Do **not** turn on firewalld on Ubuntu 22.04 while ufw is on. Starting firewalld
 
 ```bash
 cd ~
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/furnace_0.11.0_all.deb
-ls -l furnace_0.11.0_all.deb
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace_0.12.0_all.deb
+ls -l furnace_0.12.0_all.deb
 ```
 
 ### B7. Install the package
 
 ```bash
-sudo apt install ./furnace_0.11.0_all.deb
+sudo apt install ./furnace_0.12.0_all.deb
 ```
 
 Answer `y`. Nothing starts yet.
@@ -533,7 +533,7 @@ sudo furnace status
 ```
 
 ```text
-Furnace 0.11.0
+Furnace 0.12.0
 Role:     follower (the shared IP 192.0.2.10 is on the other server, 192.0.2.11)
 Server:   192.0.2.12 on ens192, other server 192.0.2.11
 
@@ -748,7 +748,7 @@ you want to set up host B again without a join code. Otherwise:
 sudo rm /root/furnace-peer-bundle.tar.gz
 ```
 
-Delete the package files too, if you like: `rm ~/furnace_0.11.0_all.deb` (on both).
+Delete the package files too, if you like: `rm ~/furnace_0.12.0_all.deb` (on both).
 
 ## Part 4. The same without questions (automation)
 
@@ -773,13 +773,13 @@ HOST_FIREWALL=ufw       # needed only to let setup turn on a firewall that is of
 
 ```bash
 # host A
-sudo apt install -y ./furnace_0.11.0_all.deb
+sudo apt install -y ./furnace_0.12.0_all.deb
 sudo furnace setup --check --config config.env    # shows what it would do, changes nothing
 sudo furnace setup --config config.env
 sudo furnace join-code                            # copy the code
 
 # host B: the same file, plus the code (used once, never saved)
-sudo apt install -y ./furnace_0.11.0_all.deb
+sudo apt install -y ./furnace_0.12.0_all.deb
 echo 'JOIN_CODE=FJ1-...' >> config.env
 sudo furnace setup --config config.env
 ```
@@ -846,11 +846,12 @@ sudo furnace repo add          # from now on: sudo furnace upgrade
 
 The package runs `furnace setup --upgrade` by itself: no questions, data and secrets kept, the shared IP does not
 move. `apt` shows the version as `1:0.11.0` (the `1:` keeps Furnace newer than other programs called
-`furnace`); `furnace version` shows `0.11.0`.
+`furnace`); `furnace version` shows `0.11.0`. When both run 0.11.0, update to 0.12.0 as above (`sudo furnace upgrade`,
+the host without the shared IP first).
 - **From 0.9:** the servers copy over HTTPS only, and the update removes the old SSH copy login (`furnace-sync`).
   Your own SSH rule stays. `setup.conf` gets the new IP names (`LEADER_IP`, `FOLLOWER_IP`).
 - **From 0.7 or older:** the update keeps the SSH backup copy on, because a 0.7 server can copy only over SSH.
-  When both run 0.11.0, turn it off: `sudo furnace setup` on both, answer `no` to the SSH backup question.
+  When both run 0.12.0, turn it off: `sudo furnace setup` on both, answer `no` to the SSH backup question.
 
 ### Uninstall
 

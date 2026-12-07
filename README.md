@@ -38,7 +38,7 @@ image files, the release notes and the guides. Furnace is made by Hollowgate Tec
 4. [Setup questions and settings](#4-setup-questions-and-settings)
 5. [Checklist of manual work](#5-checklist-of-manual-work)
 6. [API guide](#6-api-guide)
-7. [Daily admin work (the furnace command)](#7-daily-admin-work-the-furnace-command)
+7. [Daily admin work (the furnace command)](#7-daily-admin-work-the-furnace-command) (and [the web interface](#75-the-web-interface), [custom lists](#76-custom-lists))
 8. [Rules for IPs, domains, URLs and the whitelist](#8-rules-for-ips-domains-urls-and-the-whitelist)
 9. [The nightly cleanup and the archive](#9-the-nightly-cleanup-and-the-archive)
 10. [Two servers: leader and follower](#10-two-servers-leader-and-follower)
@@ -127,7 +127,7 @@ You need one file:
 - **Ubuntu and Debian:** `furnace_<version>_all.deb`, installed with `sudo apt install ./FILE`.
 - **Red Hat family, Fedora, Amazon Linux:** `furnace-<version>-1.noarch.rpm`, installed with `sudo dnf install ./FILE`.
 
-The examples below use version 0.11.0 and the `.deb`. With the `.rpm`, use `dnf` where they say `apt`.
+The examples below use version 0.12.0 and the `.deb`. With the `.rpm`, use `dnf` where they say `apt`.
 Everything else (setup, questions, the `furnace` command) is the same on every system.
 
 ### 3.1 Get the package
@@ -135,10 +135,10 @@ Everything else (setup, questions, the `furnace` command) is the same on every s
 - **Download it** from the releases page: <https://github.com/MahammadRahimov/furnace-releases/releases>
   (no login needed). Or straight on the server:
   ```bash
-  curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/furnace_0.11.0_all.deb
-  # or: curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/furnace-0.11.0-1.noarch.rpm
+  curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace_0.12.0_all.deb
+  # or: curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace-0.12.0-1.noarch.rpm
   ```
-- Copy it to both servers, for example: `scp furnace_0.11.0_all.deb you@SERVER_IP:~/`
+- Copy it to both servers, for example: `scp furnace_0.12.0_all.deb you@SERVER_IP:~/`
 
 **The signing key.** From v0.11.0, Hollowgate Tech signs the Furnace packages and the package repository with
 this key, so your server can check that a file really comes from us and was not changed:
@@ -159,7 +159,7 @@ one command, `sudo furnace upgrade` ([section 12.1](#121-update-furnace-packages
 
 1. Install the package:
    ```bash
-   sudo apt install ./furnace_0.11.0_all.deb
+   sudo apt install ./furnace_0.12.0_all.deb
    ```
    apt also installs what Furnace needs from the system: nginx, keepalived, Python and a few tools.
    Nothing starts yet.
@@ -226,7 +226,7 @@ The follower needs the leader's certificate and secrets. The easy way is a **joi
    only from the follower's IP. A new code replaces the old one.
 2. On the follower, install the package and run setup:
    ```bash
-   sudo apt install ./furnace_0.11.0_all.deb
+   sudo apt install ./furnace_0.12.0_all.deb
    sudo furnace setup
    ```
 3. Answer `follower`, then type the join code. The follower fetches the certificate and the secrets from the
@@ -350,15 +350,15 @@ registry, `ghcr.io/mahammadrahimov/furnace` (public, no login), with the version
 
 ```bash
 mkdir ~/furnace && cd ~/furnace
-R=https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0
+R=https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0
 curl -fLO $R/docker-compose.yml -fLO $R/env.example
 mv env.example .env                              # GitHub drops the leading dot of .env.example
-docker compose pull                              # ghcr.io/mahammadrahimov/furnace:0.11.0
+docker compose pull                              # ghcr.io/mahammadrahimov/furnace:0.12.0
 ```
 
-**A host without internet:** download `furnace-image-0.11.0.tar.gz` from the release page on another computer,
-copy it to the host, then `docker load -i furnace-image-0.11.0.tar.gz` ("Loaded image:
-ghcr.io/mahammadrahimov/furnace:0.11.0"). Your own registry: `FURNACE_IMAGE` in `.env`.
+**A host without internet:** download `furnace-image-0.12.0.tar.gz` from the release page on another computer,
+copy it to the host, then `docker load -i furnace-image-0.12.0.tar.gz` ("Loaded image:
+ghcr.io/mahammadrahimov/furnace:0.12.0"). Your own registry: `FURNACE_IMAGE` in `.env`.
 
 **2. Leader (host A).** In the folder, write your settings:
 
@@ -521,7 +521,7 @@ failover and the API, in a few minutes. It also runs on Docker Desktop (Windows,
 `docker/docker-compose.lab.yml` has everything filled in: a leader (`203.0.113.11`), a follower (`.12`), the
 shared IP `203.0.113.10` and a small **client** box (`.50`) that plays the firewall and the caller. These addresses
 are a documentation range and exist only inside Docker. Nothing to change: `docker compose` takes the image from
-`ghcr.io` (or load `furnace-image-0.11.0.tar.gz` first, step 1 of 3.6). `docker-compose.lab.yml` is on the release
+`ghcr.io` (or load `furnace-image-0.12.0.tar.gz` first, step 1 of 3.6). `docker-compose.lab.yml` is on the release
 page too. From the folder with `docker-compose.lab.yml` (in the repository: `docker/`):
 
 ```bash
@@ -995,7 +995,7 @@ The new key also gives a new replication secret. Both servers get it from the sa
 IPs). Callers and list readers cannot reach it. It is for keepalived and the admins.
 
 ```json
-{"status": "ok", "version": "0.11.0", "role": "leader", "ips": 1234, "domains": 56}
+{"status": "ok", "version": "0.12.0", "role": "leader", "ips": 1234, "domains": 56}
 ```
 
 ---
@@ -1142,7 +1142,7 @@ Export on the server (`sudo furnace export ips -o ips.csv`) or through the API
 
 ```
 # furnace-export ips v1
-# Furnace 0.11.0, exported 2026-11-03T10:00:00Z. Upload it again with /api/v1/ips/bulk or furnace import-ips.
+# Furnace 0.12.0, exported 2026-11-03T10:00:00Z. Upload it again with /api/v1/ips/bulk or furnace import-ips.
 ip,added_at,added_by,reason,permanent,counted_from
 203.0.113.5,2026-10-01T10:00:00Z,soar,phishing,no,2026-10-01T10:00:00Z
 ```
@@ -1179,6 +1179,81 @@ What happens on upload:
 
 Not exported: tokens, list logins, the certificate and the audit log (`sudo furnace export audit` stays
 for reading on the server only).
+
+### 7.5 The web interface
+
+Since 0.12 Furnace has a web page for people: the lists, the whitelist, the archive, file uploads, web users,
+API tokens, firewall logins (the list logins) and the audit log. It is **off** after an install or an update.
+Turn it on, on the leader:
+
+```bash
+sudo furnace web enable        # turns it on and, the first time, makes the user "admin" with a temporary password
+```
+
+Open `https://SHARED_IP/ui/` (the same port and certificate as the API; the same addresses may open it as the
+API, `API_ALLOW_FROM`). Sign in as `admin` with the temporary password and choose your own (at least 12
+characters). The follower gets the switch and the users within 20 seconds. Its page shows the data but makes no
+changes: always use the shared IP.
+
+Roles: **Admin** (everything), **Analyst** (block, unblock, upload files, change the whitelist) and **Read-only**
+(look only). Every change from the page follows the same rules as the API and is in the audit log with the source
+`web:USER@IP`. Signed out after 30 minutes without activity; 5 wrong passwords lock a user for 15 minutes.
+The tokens and list logins you made before (`furnace token`, `furnace edl-user`) show on the page.
+
+```bash
+sudo furnace web status                              # on or off, and the web users
+sudo furnace web-user list
+sudo furnace web-user add NAME --role analyst        # admin, analyst or readonly; temporary password shown once
+sudo furnace web-user role NAME readonly
+sudo furnace web-user reset NAME                     # new temporary password (also when every admin is locked out)
+sudo furnace web-user disable NAME | enable NAME | remove NAME | unlock NAME
+sudo furnace web disable                             # off again; the users are kept
+```
+
+The page never updates Furnace. It shows when a new version is out; update with `sudo furnace upgrade` (section 12).
+
+### 7.6 Custom lists
+
+Besides the default IP, domain and URL lists (`/edl/blocklist.txt`, `/edl/domains.txt`, `/edl/urls.txt`, the same
+as before 0.12), you can make one list per threat type, for example `c2-servers`, `brute-force` or `phishing`.
+
+- **Each list has its own address**, `https://SHARED_IP/edl/lists/NAME.txt`, and that address serves **only that
+  list**. There is no address that serves several lists together. In Palo Alto: one External Dynamic List per
+  Furnace list, each used in its own rule.
+- **Each IP list has its own expiry** (for example 7 days for brute force, never for C2). Permanent IPs never expire.
+  Domains and URLs never expire.
+- **One whitelist protects every list.** A new whitelist entry also removes matching entries from every list.
+- **Firewall logins read every list**, also lists made later. A login can be limited to chosen lists.
+- The same IP may be in several lists. The archive keeps one record per value; every block in any list counts.
+- **A custom list can be disabled.** Its address then serves an **empty list**, so the firewalls stop blocking its
+  entries at their next download (an empty list, not an error: Palo Alto keeps its last list when a download fails).
+  Nothing is deleted: XSOAR can still add to it (the answer says the list is disabled), removes and the whitelist
+  work, and IPs keep expiring. Enabling it serves the list again, with everything changed meanwhile. The 3 default
+  lists are always on.
+
+```bash
+sudo furnace list add c2-servers --type ips --days 0 --description "C2 servers, dropped everywhere"
+sudo furnace list add brute-force --type ips --days 7
+sudo furnace list add phishing --type domains
+sudo furnace list show                                  # entries, expiry, address, which logins read each list
+sudo furnace list edit brute-force --days 3             # also --description, --rename (a new name = a new address)
+sudo furnace list disable brute-force                   # its address serves an empty list; the entries are kept
+sudo furnace list enable brute-force                    # its address serves the entries again
+sudo furnace list remove brute-force                    # its entries stay in the archive
+sudo furnace edl-user lists pa-branch brute-force       # this login reads only brute-force (and nothing else)
+sudo furnace edl-user lists pa-branch all               # back to every list
+```
+
+The caller (for example XSOAR) puts an entry in a list with `"list"`; without it, the entry goes to the default
+list as before:
+
+```bash
+curl --cacert "$CA" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+     -d '{"ip": "198.51.100.7", "list": "c2-servers", "reason": "C2 beacon"}' "$FURNACE/api/v1/ips"
+curl --cacert "$CA" -H "Authorization: Bearer $TOKEN" "$FURNACE/api/v1/lists"     # the lists and their counts
+```
+
+The web page has a **Lists** page, a list picker on the Blocklist page, and a list choice when blocking or uploading.
 
 ## 8. Rules for IPs, domains, URLs and the whitelist
 
@@ -1423,11 +1498,11 @@ from before the update is in `/var/lib/furnace-upgrade/`. Go back on both server
 server, then:
 
 ```bash
-sudo furnace upgrade --file furnace_0.11.1_all.deb      # or the .rpm; an .rpm must be signed with the Furnace key
+sudo furnace upgrade --file furnace_0.12.0_all.deb      # or the .rpm; an .rpm must be signed with the Furnace key
 ```
 
-apt and dnf show the version as `1:0.11.0`: the `1:` keeps Furnace newer than the other program called `furnace`.
-`furnace version` shows `0.11.0`.
+apt and dnf show the version as `1:0.12.0`: the `1:` keeps Furnace newer than the other program called `furnace`.
+`furnace version` shows `0.12.0`.
 
 If the setup step of an update reports a problem, the package stays installed. Fix the problem and run
 `sudo furnace setup --upgrade`. The details are in `/var/log/furnace-setup.log`.
@@ -1439,7 +1514,7 @@ If the setup step of an update reports a problem, the package stays installed. F
 
 ```bash
 cd ~/furnace
-sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=0.11.1/' .env
+sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=0.12.0/' .env
 docker compose pull && docker compose up -d
 ```
 
@@ -1448,8 +1523,8 @@ docker compose pull && docker compose up -d
 - When the leader is stopped, it first sends its last changes to the other host, then hands over the shared IP:
   nothing is lost.
 - **Going back:** the old version in `FURNACE_VERSION`, the same two commands. A copy is made then too.
-- **A host without internet:** download `furnace-image-0.11.1.tar.gz` from the releases page on another computer,
-  copy it, `docker load -i furnace-image-0.11.1.tar.gz`, change `.env`, then `docker compose up -d`.
+- **A host without internet:** download `furnace-image-0.12.0.tar.gz` from the releases page on another computer,
+  copy it, `docker load -i furnace-image-0.12.0.tar.gz`, change `.env`, then `docker compose up -d`.
 
 ### 12.3 The daily update check
 
@@ -1459,7 +1534,7 @@ names (GitHub sees the address that asks, as with any download). When a newer ve
 to the log (`journalctl -u furnace-update-check`; Docker: `docker logs furnace`), and `furnace status` shows:
 
 ```
-Updates:  A new version is available: Furnace 0.11.1 (this server has 0.11.0). ... Update: sudo furnace upgrade
+Updates:  A new version is available: Furnace 0.12.1 (this server has 0.12.0). ... Update: sudo furnace upgrade
 ```
 
 It never installs anything. Without internet it fails quietly and tries again the next day. **Turn it off:**
@@ -1469,7 +1544,8 @@ It never installs anything. Without internet it fails quietly and tries again th
 ### 12.4 Coming from 0.9 or 0.10
 
 0.9 and 0.10 do not have `furnace upgrade`. The update to 0.11 is the last one by hand. First the server or host
-**without** the shared IP, then the other one.
+**without** the shared IP, then the other one. When both run 0.11.0, update to the newest version as in section 12.1
+(packages) or 12.2 (Docker).
 
 **Packages** (Red Hat family: the `.rpm` and `dnf install`):
 
@@ -1601,6 +1677,11 @@ two virtual machines. The results of each release are in its release notes.
 ## 14. What was not tested
 
 Be aware of these limits before you go live:
+
+- **0.12.0 on Debian and the Red Hat family.** 0.12.0 (the web interface, custom lists) was tested with the `.deb`
+  on Ubuntu 24.04 and with Docker on two Ubuntu hosts. 0.11.0 was tested on all 11 systems.
+- **The web interface in many browsers.** Every function of the page was tested through the calls the page makes;
+  the page itself was checked by hand in one desktop browser.
 
 - **Docker on physical servers, VMware and clouds.** The two-host setup was tested on two Hyper-V VMs (Ubuntu
   24.04, Docker 29, `network_mode: host`): the steps of section 3.6, `docker stop` on the leader (no failed list

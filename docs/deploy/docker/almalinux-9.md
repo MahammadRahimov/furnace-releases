@@ -1,4 +1,4 @@
-# Furnace 0.11.0 on AlmaLinux 9: Docker, keepalived in the container
+# Furnace 0.12.0 on AlmaLinux 9: Docker, keepalived in the container
 
 [All guides](../README.md) · Same system, other ways: [Packages (.deb / .rpm)](../packages/almalinux-9.md) · [Docker, keepalived on the host](../docker-host-keepalived/almalinux-9.md)
 
@@ -183,18 +183,18 @@ SELinux is **Enforcing** by default on AlmaLinux 9. Keep it as it is. Docker CE 
 
 ```bash
 mkdir ~/furnace && cd ~/furnace
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/docker-compose.yml
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/env.example
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/docker-compose.yml
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/env.example
 mv env.example .env
-grep FURNACE_VERSION= .env                              # FURNACE_VERSION=0.11.0
-sudo docker compose pull                                # ghcr.io/mahammadrahimov/furnace:0.11.0
+grep FURNACE_VERSION= .env                              # FURNACE_VERSION=0.12.0
+sudo docker compose pull                                # ghcr.io/mahammadrahimov/furnace:0.12.0
 ```
 
 `docker-compose.yml` is the same on both hosts: **never edit it**. Your settings go into `.env`. The image comes from
 GitHub's container registry (public, no login), in the version that `FURNACE_VERSION` in `.env` names.
 
-**No internet on this host?** Download `furnace-image-0.11.0.tar.gz` from the release page on another computer,
-copy it here, then `sudo docker load -i furnace-image-0.11.0.tar.gz` instead of `docker compose pull`.
+**No internet on this host?** Download `furnace-image-0.12.0.tar.gz` from the release page on another computer,
+copy it here, then `sudo docker load -i furnace-image-0.12.0.tar.gz` instead of `docker compose pull`.
 
 ### A9. Write the settings file `.env`
 
@@ -206,7 +206,7 @@ Delete what is in it and write (with your own IPs):
 
 ```text
 # The Furnace version (the image ghcr.io/mahammadrahimov/furnace:VERSION). To update: change it.
-FURNACE_VERSION=0.11.0
+FURNACE_VERSION=0.12.0
 
 # The three IPs. This whole file is THE SAME on both hosts.
 FURNACE_LEADER_IP=192.0.2.11
@@ -260,7 +260,7 @@ sudo docker logs furnace
 ```
 
 ```text
-furnace: Starting Furnace 0.11.0 (Docker).
+furnace: Starting Furnace 0.12.0 (Docker).
 furnace: This host is the leader (192.0.2.11); the other host is 192.0.2.12.
 furnace: Self-signed certificate made (10 years) for 192.0.2.10, 192.0.2.11, 192.0.2.12.
 furnace: keepalived password made.
@@ -282,7 +282,7 @@ sudo docker exec furnace furnace status
 ```
 
 ```text
-Furnace 0.11.0 (Docker)
+Furnace 0.12.0 (Docker)
 Role:     leader (this host owns the shared IP 192.0.2.10)
 Host:     192.0.2.11 (the leader by setting), other host 192.0.2.12
 
@@ -452,12 +452,12 @@ SELinux is **Enforcing** by default on AlmaLinux 9. Keep it as it is. Docker CE 
 
 ```bash
 mkdir ~/furnace && cd ~/furnace
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/docker-compose.yml
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/env.example && mv env.example .env       # replaced by host A's .env in the next step
-sudo docker compose pull                                # ghcr.io/mahammadrahimov/furnace:0.11.0
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/docker-compose.yml
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/env.example && mv env.example .env       # replaced by host A's .env in the next step
+sudo docker compose pull                                # ghcr.io/mahammadrahimov/furnace:0.12.0
 ```
 
-No internet on this host: load `furnace-image-0.11.0.tar.gz` as on host A.
+No internet on this host: load `furnace-image-0.12.0.tar.gz` as on host A.
 ### B9. Copy `.env` from host A and add the join code
 
 Copy host A's `.env` **as it is**. Nothing is swapped: host B finds its role from its own IP.
@@ -488,7 +488,7 @@ sudo docker logs furnace
 ```
 
 ```text
-furnace: Starting Furnace 0.11.0 (Docker).
+furnace: Starting Furnace 0.12.0 (Docker).
 furnace: This host is the follower (192.0.2.12); the other host is 192.0.2.11.
 furnace: Certificate and secrets fetched from the leader 192.0.2.11 with the join code. You can remove FURNACE_JOIN_CODE from .env now (it is used up).
 ...
@@ -536,7 +536,7 @@ sudo docker exec furnace furnace status
 ```
 
 ```text
-Furnace 0.11.0 (Docker)
+Furnace 0.12.0 (Docker)
 Role:     follower (the other host owns the shared IP 192.0.2.10)
 Host:     192.0.2.12 (the follower by setting), other host 192.0.2.11
 
@@ -768,6 +768,7 @@ echo FURNACE_VERSION=0.11.0 >> .env
 sudo docker compose pull && sudo docker compose up -d
 ```
 
+When both hosts run 0.11.0, update to 0.12.0 as above ("Update Furnace", the host without the shared IP first).
 Two things only this time, because 0.9 and 0.10 do not have them yet:
 - **Before you update the host WITH the shared IP,** pause the changes from your SOAR for a minute (or wait 30
   seconds after the last change). The old version does not send its last changes before it stops: changes of the
@@ -784,7 +785,7 @@ On both hosts:
 
 ```bash
 cd ~/furnace && sudo docker compose down
-sudo docker image rm ghcr.io/mahammadrahimov/furnace:0.11.0
+sudo docker image rm ghcr.io/mahammadrahimov/furnace:0.12.0
 # the data stays in ~/furnace/config and ~/furnace/data until you delete the folder
 ```
 
