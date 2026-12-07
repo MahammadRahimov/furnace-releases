@@ -20,7 +20,7 @@ The roles can swap after a failover. **Check them every time** instead of assumi
 
 ```bash
 sudo furnace status                     # packages
-docker exec furnace furnace status      # Docker
+sudo docker exec furnace furnace status      # Docker
 ```
 
 The line `Role:` says `leader` or `follower`.
@@ -29,7 +29,7 @@ The line `Role:` says `leader` or `follower`.
 
 ```bash
 sudo furnace backup                     # packages: /var/lib/furnace/backups/
-docker exec furnace furnace backup      # Docker: ./data/backups/ in the Furnace folder
+sudo docker exec furnace furnace backup      # Docker: ~/furnace/data/backups/
 ```
 
 **Read the release notes** of the new version on the releases page:
@@ -93,27 +93,30 @@ The file `.env` in the Furnace folder (for example `~/furnace`) has the line `FU
 ```bash
 cd ~/furnace
 sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=VERSION/' .env     # VERSION: the new version, for example 0.11.1
-docker compose pull && docker compose up -d
-docker exec furnace furnace status                               # the new version, Role: follower
+sudo docker compose pull && sudo docker compose up -d
+sudo docker exec furnace furnace status                               # the new version, Role: follower
 ```
 
-**Then on the leader host:** the same commands.
+Wait until the follower shows the new version and no errors. **Then on the leader host:** the same commands.
 
 What happens:
 
 - The image comes from `ghcr.io/mahammadrahimov/furnace` (public, no login).
-- Before the new version starts, the container copies the database to `./data/version-backups/` (the newest 5).
+- Before the new version starts, the container copies the database to `~/furnace/data/version-backups/` (the newest 5).
 - When the leader container stops, it first sends its last changes to the follower, then hands over the shared IP.
-  Nothing is lost.
+  Nothing is lost. The firewalls and the SOAR keep working through the shared IP during the switch.
+- **The roles swap, and that is normal.** After the leader host's update, the other host owns the shared IP and is
+  the leader; the updated host comes back as the follower. The shared IP does not move back by itself.
+- Your data and secrets stay in `~/furnace/config` and `~/furnace/data`.
 
 **A host without internet:** download `furnace-image-VERSION.tar.gz` from the releases page on another computer,
 copy it to the host, then:
 
 ```bash
-docker load -i furnace-image-VERSION.tar.gz
+sudo docker load -i furnace-image-VERSION.tar.gz
 cd ~/furnace
 sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=VERSION/' .env
-docker compose up -d
+sudo docker compose up -d
 ```
 
 
@@ -122,7 +125,7 @@ docker compose up -d
 On **both** servers:
 
 ```bash
-sudo furnace status                     # Docker: docker exec furnace furnace status
+sudo furnace status                     # Docker: sudo docker exec furnace furnace status
 ```
 
 - Both servers show the **new version**.
@@ -133,7 +136,7 @@ On the **firewall**: each External Dynamic List still downloads. In Palo Alto: *
 Lists**, open the list, **Test Source URL**. The list addresses and the firewall logins do not change in an update.
 
 From your **SOAR**: block and unblock a test entry, or wait for its next change and see it in
-`sudo furnace status` (Docker: `docker exec furnace furnace status`).
+`sudo furnace status` (Docker: `sudo docker exec furnace furnace status`).
 
 ## 5. Going back to the version before
 
@@ -151,11 +154,11 @@ update):
 ```bash
 cd ~/furnace
 sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=OLD_VERSION/' .env
-docker compose up -d
+sudo docker compose up -d
 ```
 
 The database is kept. New versions only add tables and columns, so the older version reads it as before. The copy
-from before the update is in `/var/lib/furnace-upgrade/` (packages) or `./data/version-backups/` (Docker).
+from before the update is in `/var/lib/furnace-upgrade/` (packages) or `~/furnace/data/version-backups/` (Docker).
 
 ## 6. Coming from 0.9 or 0.10
 
@@ -182,12 +185,12 @@ cd ~/furnace
 cp docker-compose.yml docker-compose.yml.0.10
 curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.11.0/docker-compose.yml
 echo FURNACE_VERSION=0.11.0 >> .env
-docker compose pull && docker compose up -d
+sudo docker compose pull && sudo docker compose up -d
 ```
 
 Two things only for this step, because 0.9 and 0.10 do not have them yet:
 
 - **Before you update the server WITH the shared IP**, pause the changes from your SOAR for a minute (or wait
   30 seconds after the last change). 0.9 and 0.10 do not send their last changes before they stop.
-- **Going back to 0.10 makes no copy by itself.** Make one first (`docker exec furnace furnace backup`), then put
-  `docker-compose.yml.0.10` back as `docker-compose.yml` and run `docker compose up -d`.
+- **Going back to 0.10 makes no copy by itself.** Make one first (`sudo docker exec furnace furnace backup`), then put
+  `docker-compose.yml.0.10` back as `docker-compose.yml` and run `sudo docker compose up -d`.
