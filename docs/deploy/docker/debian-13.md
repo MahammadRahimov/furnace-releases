@@ -1,4 +1,4 @@
-# Furnace 0.12.0 on Debian 13: Docker, keepalived in the container
+# Furnace 0.12.1 on Debian 13: Docker, keepalived in the container
 
 [All guides](../README.md) · Same system, other ways: [Packages (.deb / .rpm)](../packages/debian-13.md) · [Docker, keepalived on the host](../docker-host-keepalived/debian-13.md)
 
@@ -185,18 +185,18 @@ Already limit 443 to some addresses? Then allow at least: the firewall, the SOAR
 
 ```bash
 mkdir ~/furnace && cd ~/furnace
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/docker-compose.yml
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/env.example
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1/docker-compose.yml
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1/env.example
 mv env.example .env
-grep FURNACE_VERSION= .env                              # FURNACE_VERSION=0.12.0
-sudo docker compose pull                                # ghcr.io/mahammadrahimov/furnace:0.12.0
+grep FURNACE_VERSION= .env                              # FURNACE_VERSION=0.12.1
+sudo docker compose pull                                # ghcr.io/mahammadrahimov/furnace:0.12.1
 ```
 
 `docker-compose.yml` is the same on both hosts: **never edit it**. Your settings go into `.env`. The image comes from
 GitHub's container registry (public, no login), in the version that `FURNACE_VERSION` in `.env` names.
 
-**No internet on this host?** Download `furnace-image-0.12.0.tar.gz` from the release page on another computer,
-copy it here, then `sudo docker load -i furnace-image-0.12.0.tar.gz` instead of `docker compose pull`.
+**No internet on this host?** Download `furnace-image-0.12.1.tar.gz` from the release page on another computer,
+copy it here, then `sudo docker load -i furnace-image-0.12.1.tar.gz` instead of `docker compose pull`.
 
 ### A8. Write the settings file `.env`
 
@@ -208,7 +208,7 @@ Delete what is in it and write (with your own IPs):
 
 ```text
 # The Furnace version (the image ghcr.io/mahammadrahimov/furnace:VERSION). To update: change it.
-FURNACE_VERSION=0.12.0
+FURNACE_VERSION=0.12.1
 
 # The three IPs. This whole file is THE SAME on both hosts.
 FURNACE_LEADER_IP=192.0.2.11
@@ -262,7 +262,7 @@ sudo docker logs furnace
 ```
 
 ```text
-furnace: Starting Furnace 0.12.0 (Docker).
+furnace: Starting Furnace 0.12.1 (Docker).
 furnace: This host is the leader (192.0.2.11); the other host is 192.0.2.12.
 furnace: Self-signed certificate made (10 years) for 192.0.2.10, 192.0.2.11, 192.0.2.12.
 furnace: keepalived password made.
@@ -284,7 +284,7 @@ sudo docker exec furnace furnace status
 ```
 
 ```text
-Furnace 0.12.0 (Docker)
+Furnace 0.12.1 (Docker)
 Role:     leader (this host owns the shared IP 192.0.2.10)
 Host:     192.0.2.11 (the leader by setting), other host 192.0.2.12
 
@@ -456,12 +456,12 @@ sudo ufw status
 
 ```bash
 mkdir ~/furnace && cd ~/furnace
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/docker-compose.yml
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/env.example && mv env.example .env       # replaced by host A's .env in the next step
-sudo docker compose pull                                # ghcr.io/mahammadrahimov/furnace:0.12.0
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1/docker-compose.yml
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1/env.example && mv env.example .env       # replaced by host A's .env in the next step
+sudo docker compose pull                                # ghcr.io/mahammadrahimov/furnace:0.12.1
 ```
 
-No internet on this host: load `furnace-image-0.12.0.tar.gz` as on host A.
+No internet on this host: load `furnace-image-0.12.1.tar.gz` as on host A.
 ### B8. Copy `.env` from host A and add the join code
 
 Copy host A's `.env` **as it is**. Nothing is swapped: host B finds its role from its own IP.
@@ -492,7 +492,7 @@ sudo docker logs furnace
 ```
 
 ```text
-furnace: Starting Furnace 0.12.0 (Docker).
+furnace: Starting Furnace 0.12.1 (Docker).
 furnace: This host is the follower (192.0.2.12); the other host is 192.0.2.11.
 furnace: Certificate and secrets fetched from the leader 192.0.2.11 with the join code. You can remove FURNACE_JOIN_CODE from .env now (it is used up).
 ...
@@ -540,8 +540,8 @@ sudo docker exec furnace furnace status
 ```
 
 ```text
-Furnace 0.12.0 (Docker)
-Role:     follower (the other host owns the shared IP 192.0.2.10)
+Furnace 0.12.1 (Docker)
+Role:     follower (the shared IP 192.0.2.10 is not on this host)
 Host:     192.0.2.12 (the follower by setting), other host 192.0.2.11
 
 Processes:
@@ -549,7 +549,7 @@ Processes:
   nginx        running
   keepalived   running
 
-Replication: not needed (follower)
+Replication: last copy received from the leader 4 s ago (...): 0 IPs, 0 domains, 0 URLs
 ```
 
 ```bash
@@ -746,18 +746,55 @@ a failover that can be host A), then the other one:
 
 ```bash
 cd ~/furnace
-sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=NEW/' .env
+new=$(sed 's/^FURNACE_VERSION=.*/FURNACE_VERSION=NEW/' .env) && printf '%s\n' "$new" > .env
 sudo docker compose pull && sudo docker compose up -d
 ```
 
+The first line changes `FURNACE_VERSION` in `.env`. It is not `sed -i` on purpose: `sed -i` fails with "Operation
+not permitted" when the folder is locked (for example with `chattr +i`).
+
 Before the new version starts, the container copies the database into `~/furnace/data/version-backups/`. When the
-leader stops, it first sends its last changes to the other host, then hands over the shared IP: nothing is lost.
+leader stops, it first sends its last changes to the other host: nothing is lost. The other host takes the shared IP as soon as the leader container stops, so the firewalls and the SOAR keep
+working. **The roles swap, and that is normal:** the updated host comes back as the follower; the shared IP does not
+move back by itself.
 Data and secrets stay in `config` and `data`.
 
 **Going back:** the old version in `FURNACE_VERSION`, the same two commands (a copy is made too).
 **A host without internet:** load `furnace-image-NEW.tar.gz` (`sudo docker load -i ...`), change `.env`, then
 `sudo docker compose up -d`.
 **No daily check:** `FURNACE_UPDATE_CHECK=false` in `.env` (both hosts), then `sudo docker compose up -d`.
+
+**A SOAR call can get no answer, or an error such as 502, for a few seconds during an update** (while a server restarts or the shared
+IP moves). Such a call is not saved: send it again. A call with a success answer (200, 201) is saved and
+reaches the other host. Sending the same block twice is harmless.
+
+**Putting the database copy back** (only if the data itself is wrong; going back to the old version keeps the
+data). Everything changed after the copy is lost, and both hosts end with the copy's data.
+
+1. Stop Furnace on both hosts, the follower first:
+
+   ```bash
+   cd ~/furnace && sudo docker compose stop
+   ```
+2. On the host that was the leader, put the copy (named with the date and time) in place of the database:
+
+   ```bash
+   cd ~/furnace/data
+   sudo ls -l version-backups/
+   sudo cp version-backups/COPY.db furnace.db.restore
+   sudo chown --reference=furnace.db furnace.db.restore
+   sudo chmod --reference=furnace.db furnace.db.restore
+   sudo rm -f furnace.db-wal furnace.db-shm
+   sudo mv furnace.db.restore furnace.db
+   ```
+3. Start this host first and wait until `Role:` says `leader`:
+
+   ```bash
+   cd ~/furnace && sudo docker compose start
+   sudo docker exec furnace furnace status
+   ```
+4. Then start the other host the same way. It gets the restored data within 20 seconds. Not the other way
+   round: the host that starts first becomes the leader, and its data is copied to the other one.
 
 ### Coming from 0.9 or 0.10
 
@@ -772,7 +809,7 @@ echo FURNACE_VERSION=0.11.0 >> .env
 sudo docker compose pull && sudo docker compose up -d
 ```
 
-When both hosts run 0.11.0, update to 0.12.0 as above ("Update Furnace", the host without the shared IP first).
+When both hosts run 0.11.0, update to 0.12.1 as above ("Update Furnace", the host without the shared IP first).
 Two things only this time, because 0.9 and 0.10 do not have them yet:
 - **Before you update the host WITH the shared IP,** pause the changes from your SOAR for a minute (or wait 30
   seconds after the last change). The old version does not send its last changes before it stops: changes of the
@@ -789,7 +826,7 @@ On both hosts:
 
 ```bash
 cd ~/furnace && sudo docker compose down
-sudo docker image rm ghcr.io/mahammadrahimov/furnace:0.12.0
+sudo docker image rm ghcr.io/mahammadrahimov/furnace:0.12.1
 # the data stays in ~/furnace/config and ~/furnace/data until you delete the folder
 ```
 

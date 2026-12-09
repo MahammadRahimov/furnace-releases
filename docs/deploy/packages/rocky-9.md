@@ -1,4 +1,4 @@
-# Furnace 0.12.0 on Rocky Linux 9: the .rpm package
+# Furnace 0.12.1 on Rocky Linux 9: the .rpm package
 
 [All guides](../README.md) · Same system, other ways: [Docker, keepalived in the container](../docker/rocky-9.md) · [Docker, keepalived on the host](../docker-host-keepalived/rocky-9.md)
 
@@ -63,7 +63,7 @@ shared IP at the same time ("split brain"). Ask for "IP protocol 112", not a por
 
 ### What is special on Rocky Linux 9
 
-- **Package:** `furnace-0.12.0-1.noarch.rpm`, installed with `dnf`. It pulls in nginx, keepalived, Python, OpenSSL, curl, SQLite and
+- **Package:** `furnace-0.12.1-1.noarch.rpm`, installed with `dnf`. It pulls in nginx, keepalived, Python, OpenSSL, curl, SQLite and
   firewalld and `policycoreutils-python-utils` (for SELinux) from the Rocky Linux 9 mirror.
   Flask and gunicorn are inside the Furnace package.
 - **Host firewall:** `firewalld` (running by default).
@@ -160,17 +160,17 @@ SELinux is **Enforcing** by default on Rocky Linux 9. Keep it as it is. Setup ha
 
 ```bash
 cd ~
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace-0.12.0-1.noarch.rpm
-ls -l furnace-0.12.0-1.noarch.rpm
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1/furnace-0.12.1-1.noarch.rpm
+ls -l furnace-0.12.1-1.noarch.rpm
 ```
 
 No direct internet on the server? Download it on your PC from <https://github.com/MahammadRahimov/furnace-releases/releases>
-(release v0.12.0) and copy it over: `scp furnace-0.12.0-1.noarch.rpm you@192.0.2.11:~/`.
+(release v0.12.1) and copy it over: `scp furnace-0.12.1-1.noarch.rpm you@192.0.2.11:~/`.
 
 ### A8. Install the package
 
 ```bash
-sudo dnf install ./furnace-0.12.0-1.noarch.rpm
+sudo dnf install ./furnace-0.12.1-1.noarch.rpm
 ```
 
 dnf shows the extra packages it will install and asks *Is this ok* / *Do you want to continue*: answer `y`.
@@ -315,7 +315,7 @@ sudo furnace status
 ```
 
 ```text
-Furnace 0.12.0
+Furnace 0.12.1
 Role:     leader (this server owns the shared IP 192.0.2.10)
 Server:   192.0.2.11 on ens192, other server 192.0.2.12
 
@@ -454,14 +454,14 @@ SELinux is **Enforcing** by default on Rocky Linux 9. Keep it as it is. Setup ha
 
 ```bash
 cd ~
-curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace-0.12.0-1.noarch.rpm
-ls -l furnace-0.12.0-1.noarch.rpm
+curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1/furnace-0.12.1-1.noarch.rpm
+ls -l furnace-0.12.1-1.noarch.rpm
 ```
 
 ### B8. Install the package
 
 ```bash
-sudo dnf install ./furnace-0.12.0-1.noarch.rpm
+sudo dnf install ./furnace-0.12.1-1.noarch.rpm
 ```
 
 Answer `y`. Nothing starts yet.
@@ -528,8 +528,8 @@ sudo furnace status
 ```
 
 ```text
-Furnace 0.12.0
-Role:     follower (the shared IP 192.0.2.10 is on the other server, 192.0.2.11)
+Furnace 0.12.1
+Role:     follower (the shared IP 192.0.2.10 is not on this server)
 Server:   192.0.2.12 on ens192, other server 192.0.2.11
 
 Services:
@@ -540,7 +540,7 @@ Services:
   furnace-backup.timer         active
   furnace-cleanup.timer        inactive
 
-Replication: this server receives the snapshots from the leader
+Replication: last copy received from the leader 4 s ago (...): 0 IPs, 0 domains, 0 URLs
 ```
 
 - **Role: follower**, the shared IP is on host A: right.
@@ -733,7 +733,7 @@ you want to set up host B again without a join code. Otherwise:
 sudo rm /root/furnace-peer-bundle.tar.gz
 ```
 
-Delete the package files too, if you like: `rm ~/furnace-0.12.0-1.noarch.rpm` (on both).
+Delete the package files too, if you like: `rm ~/furnace-0.12.1-1.noarch.rpm` (on both).
 
 ## Part 4. The same without questions (automation)
 
@@ -758,13 +758,13 @@ HOST_FIREWALL=firewalld       # needed only to let setup turn on a firewall that
 
 ```bash
 # host A
-sudo dnf install -y ./furnace-0.12.0-1.noarch.rpm
+sudo dnf install -y ./furnace-0.12.1-1.noarch.rpm
 sudo furnace setup --check --config config.env    # shows what it would do, changes nothing
 sudo furnace setup --config config.env
 sudo furnace join-code                            # copy the code
 
 # host B: the same file, plus the code (used once, never saved)
-sudo dnf install -y ./furnace-0.12.0-1.noarch.rpm
+sudo dnf install -y ./furnace-0.12.1-1.noarch.rpm
 echo 'JOIN_CODE=FJ1-...' >> config.env
 sudo furnace setup --config config.env
 ```
@@ -810,6 +810,14 @@ sudo furnace upgrade           # asks, then: a database copy, the new package, a
 On the host with the shared IP it stops with a message until the other host has the new version. Each release has
 notes on the GitHub release page: read them before you update.
 
+If an update was cut off (a power-off or a reboot while the package was installed), the next
+`sudo furnace upgrade` finishes it first instead of saying "up to date". When the API stops (an update, a stop, a
+reboot), the leader first sends its last changes to the other host: nothing is lost.
+
+**A SOAR call can get no answer, or an error such as 502, for a few seconds during an update** (while a server restarts or the shared
+IP moves). Such a call is not saved: send it again. A call with a success answer (200, 201) is saved and
+reaches the other host. Sending the same block twice is harmless.
+
 **Going back** to the version before: `sudo furnace upgrade --rollback`, on both hosts.
 **A host without internet:** download the new package on another computer, copy it to the host, then
 `sudo furnace upgrade --file furnace-NEW-1.noarch.rpm`.
@@ -817,6 +825,35 @@ notes on the GitHub release page: read them before you update.
 
 If the setup step of an update reports a problem, the package stays installed: fix it and run
 `sudo furnace setup --upgrade` (details in `/var/log/furnace-setup.log`).
+
+**Putting the database copy back** (only if the data itself is wrong; going back to the old version keeps the
+data). Everything changed after the copy is lost, and both hosts end with the copy's data.
+
+1. Stop Furnace on both hosts, the follower first:
+
+   ```bash
+   sudo systemctl stop keepalived furnace-replicate.timer furnace-api
+   ```
+2. On the host that was the leader, put the copy (named with the date and time) in place of the database:
+
+   ```bash
+   sudo ls -l /var/lib/furnace-upgrade/
+   cd /var/lib/furnace
+   sudo cp /var/lib/furnace-upgrade/COPY.db furnace.db.restore
+   sudo chown --reference=furnace.db furnace.db.restore
+   sudo chmod --reference=furnace.db furnace.db.restore
+   sudo rm -f furnace.db-wal furnace.db-shm
+   sudo mv furnace.db.restore furnace.db
+   sudo furnace rebuild
+   ```
+3. Start this host first and wait until `Role:` says `leader`:
+
+   ```bash
+   sudo systemctl start furnace-api keepalived furnace-replicate.timer
+   sudo furnace status
+   ```
+4. Then start the other host the same way. It gets the restored data within 20 seconds. Not the other way
+   round: the host that starts first becomes the leader, and its data is copied to the other one.
 
 ### Coming from 0.9 or 0.10
 
@@ -831,12 +868,12 @@ sudo furnace repo add          # from now on: sudo furnace upgrade
 
 The package runs `furnace setup --upgrade` by itself: no questions, data and secrets kept, the shared IP does not
 move. `dnf` shows the version as `1:0.11.0` (the `1:` keeps Furnace newer than other programs called
-`furnace`); `furnace version` shows `0.11.0`. When both run 0.11.0, update to 0.12.0 as above (`sudo furnace upgrade`,
+`furnace`); `furnace version` shows `0.11.0`. When both run 0.11.0, update to 0.12.1 as above (`sudo furnace upgrade`,
 the host without the shared IP first).
 - **From 0.9:** the servers copy over HTTPS only, and the update removes the old SSH copy login (`furnace-sync`).
   Your own SSH rule stays. `setup.conf` gets the new IP names (`LEADER_IP`, `FOLLOWER_IP`).
 - **From 0.7 or older:** the update keeps the SSH backup copy on, because a 0.7 server can copy only over SSH.
-  When both run 0.12.0, turn it off: `sudo furnace setup` on both, answer `no` to the SSH backup question.
+  When both run 0.12.1, turn it off: `sudo furnace setup` on both, answer `no` to the SSH backup question.
 
 ### Uninstall
 

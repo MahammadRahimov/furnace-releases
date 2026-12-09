@@ -127,7 +127,7 @@ You need one file:
 - **Ubuntu and Debian:** `furnace_<version>_all.deb`, installed with `sudo apt install ./FILE`.
 - **Red Hat family, Fedora, Amazon Linux:** `furnace-<version>-1.noarch.rpm`, installed with `sudo dnf install ./FILE`.
 
-The examples below use version 0.12.0 and the `.deb`. With the `.rpm`, use `dnf` where they say `apt`.
+The examples below use version 0.12.1 and the `.deb`. With the `.rpm`, use `dnf` where they say `apt`.
 Everything else (setup, questions, the `furnace` command) is the same on every system.
 
 ### 3.1 Get the package
@@ -135,10 +135,10 @@ Everything else (setup, questions, the `furnace` command) is the same on every s
 - **Download it** from the releases page: <https://github.com/MahammadRahimov/furnace-releases/releases>
   (no login needed). Or straight on the server:
   ```bash
-  curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace_0.12.0_all.deb
-  # or: curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0/furnace-0.12.0-1.noarch.rpm
+  curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1/furnace_0.12.1_all.deb
+  # or: curl -fLO https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1/furnace-0.12.1-1.noarch.rpm
   ```
-- Copy it to both servers, for example: `scp furnace_0.12.0_all.deb you@SERVER_IP:~/`
+- Copy it to both servers, for example: `scp furnace_0.12.1_all.deb you@SERVER_IP:~/`
 
 **The signing key.** From v0.11.0, Hollowgate Tech signs the Furnace packages and the package repository with
 this key, so your server can check that a file really comes from us and was not changed:
@@ -159,7 +159,7 @@ one command, `sudo furnace upgrade` ([section 12.1](#121-update-furnace-packages
 
 1. Install the package:
    ```bash
-   sudo apt install ./furnace_0.12.0_all.deb
+   sudo apt install ./furnace_0.12.1_all.deb
    ```
    apt also installs what Furnace needs from the system: nginx, keepalived, Python and a few tools.
    Nothing starts yet.
@@ -226,7 +226,7 @@ The follower needs the leader's certificate and secrets. The easy way is a **joi
    only from the follower's IP. A new code replaces the old one.
 2. On the follower, install the package and run setup:
    ```bash
-   sudo apt install ./furnace_0.12.0_all.deb
+   sudo apt install ./furnace_0.12.1_all.deb
    sudo furnace setup
    ```
 3. Answer `follower`, then type the join code. The follower fetches the certificate and the secrets from the
@@ -350,15 +350,15 @@ registry, `ghcr.io/mahammadrahimov/furnace` (public, no login), with the version
 
 ```bash
 mkdir ~/furnace && cd ~/furnace
-R=https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.0
+R=https://github.com/MahammadRahimov/furnace-releases/releases/download/v0.12.1
 curl -fLO $R/docker-compose.yml -fLO $R/env.example
 mv env.example .env                              # GitHub drops the leading dot of .env.example
-docker compose pull                              # ghcr.io/mahammadrahimov/furnace:0.12.0
+docker compose pull                              # ghcr.io/mahammadrahimov/furnace:0.12.1
 ```
 
-**A host without internet:** download `furnace-image-0.12.0.tar.gz` from the release page on another computer,
-copy it to the host, then `docker load -i furnace-image-0.12.0.tar.gz` ("Loaded image:
-ghcr.io/mahammadrahimov/furnace:0.12.0"). Your own registry: `FURNACE_IMAGE` in `.env`.
+**A host without internet:** download `furnace-image-0.12.1.tar.gz` from the release page on another computer,
+copy it to the host, then `docker load -i furnace-image-0.12.1.tar.gz` ("Loaded image:
+ghcr.io/mahammadrahimov/furnace:0.12.1"). Your own registry: `FURNACE_IMAGE` in `.env`.
 
 **2. Leader (host A).** In the folder, write your settings:
 
@@ -521,7 +521,7 @@ failover and the API, in a few minutes. It also runs on Docker Desktop (Windows,
 `docker/docker-compose.lab.yml` has everything filled in: a leader (`203.0.113.11`), a follower (`.12`), the
 shared IP `203.0.113.10` and a small **client** box (`.50`) that plays the firewall and the caller. These addresses
 are a documentation range and exist only inside Docker. Nothing to change: `docker compose` takes the image from
-`ghcr.io` (or load `furnace-image-0.12.0.tar.gz` first, step 1 of 3.6). `docker-compose.lab.yml` is on the release
+`ghcr.io` (or load `furnace-image-0.12.1.tar.gz` first, step 1 of 3.6). `docker-compose.lab.yml` is on the release
 page too. From the folder with `docker-compose.lab.yml` (in the repository: `docker/`):
 
 ```bash
@@ -995,7 +995,7 @@ The new key also gives a new replication secret. Both servers get it from the sa
 IPs). Callers and list readers cannot reach it. It is for keepalived and the admins.
 
 ```json
-{"status": "ok", "version": "0.12.0", "role": "leader", "ips": 1234, "domains": 56}
+{"status": "ok", "version": "0.12.1", "role": "leader", "ips": 1234, "domains": 56}
 ```
 
 ---
@@ -1142,7 +1142,7 @@ Export on the server (`sudo furnace export ips -o ips.csv`) or through the API
 
 ```
 # furnace-export ips v1
-# Furnace 0.12.0, exported 2026-11-03T10:00:00Z. Upload it again with /api/v1/ips/bulk or furnace import-ips.
+# Furnace 0.12.1, exported 2026-11-03T10:00:00Z. Upload it again with /api/v1/ips/bulk or furnace import-ips.
 ip,added_at,added_by,reason,permanent,counted_from
 203.0.113.5,2026-10-01T10:00:00Z,soar,phishing,no,2026-10-01T10:00:00Z
 ```
@@ -1390,9 +1390,10 @@ The nightly cleanup:
   Each one accepts changes, and neither takes snapshots from the other. When the link comes back, one keeps the IP.
   Changes made on the other server during the split are overwritten by the next snapshot. Check the audit log of
   both servers after a network problem. Keep VRRP and HTTPS between the servers on a reliable path.
-- **Up to 20 seconds of lost changes.** If the leader dies, changes from its last 20 seconds may not have reached the
-  follower. The caller got a success answer for them. Ask analysts to re-click after a failover, or check the audit log.
-  The duplicate rule makes a re-click harmless.
+- **Up to 20 seconds of lost changes.** If the leader dies (a crash, a power cut, a network cut), changes from its
+  last 20 seconds may not have reached the follower, although the caller got a success answer for them. Ask
+  analysts to re-click after a failover, or check the audit log. The duplicate rule makes a re-click harmless.
+  A leader that is stopped (an update, a stop, a reboot) first sends its last changes, in packages and in Docker.
 - **Both servers down.** The firewall keeps the last list it downloaded and keeps blocking. New blocks are not
   possible until a server is back.
 - Replication sends the whole database every 20 seconds. For large audit logs, this is more network traffic.
@@ -1489,6 +1490,16 @@ sudo furnace upgrade             # first on the server WITHOUT the shared IP, th
   update does not move the shared IP.
 - **Then a self-check:** the API must answer with the new version, then `furnace status`.
 - It asks before it changes anything; `--yes` skips the question (for scripts).
+- **An update that was cut off** (a power-off or a reboot while the package was installed: dpkg left it
+  half-configured, or `furnace setup --upgrade` did not finish) is finished by the next `sudo furnace upgrade`,
+  before anything else. `furnace upgrade --check` tells about it.
+- When the API stops (an update that restarts it, `systemctl stop furnace-api`, a reboot or a shutdown), the
+  leader first sends its last changes to the follower, like the Docker container: nothing is lost.
+
+**A SOAR call can get no answer, or an error such as 502, for a few seconds during an update.** While a server restarts or the shared IP
+moves, a call can end without an answer (a timeout or a refused connection). Such a call is **not saved**: send it
+again. A call that got a success answer (`200` or `201`) is saved and reaches the other server. Sending the same
+block twice is harmless.
 
 **Going back** to the version before the last update: `sudo furnace upgrade --rollback`. It takes that version from
 the repository, or from a file: `sudo furnace upgrade --rollback --file FILE`. The database stays as it is; the copy
@@ -1498,11 +1509,11 @@ from before the update is in `/var/lib/furnace-upgrade/`. Go back on both server
 server, then:
 
 ```bash
-sudo furnace upgrade --file furnace_0.12.0_all.deb      # or the .rpm; an .rpm must be signed with the Furnace key
+sudo furnace upgrade --file furnace_0.12.1_all.deb      # or the .rpm; an .rpm must be signed with the Furnace key
 ```
 
-apt and dnf show the version as `1:0.12.0`: the `1:` keeps Furnace newer than the other program called `furnace`.
-`furnace version` shows `0.12.0`.
+apt and dnf show the version as `1:0.12.1`: the `1:` keeps Furnace newer than the other program called `furnace`.
+`furnace version` shows `0.12.1`.
 
 If the setup step of an update reports a problem, the package stays installed. Fix the problem and run
 `sudo furnace setup --upgrade`. The details are in `/var/log/furnace-setup.log`.
@@ -1514,17 +1525,81 @@ If the setup step of an update reports a problem, the package stays installed. F
 
 ```bash
 cd ~/furnace
-sed -i 's/^FURNACE_VERSION=.*/FURNACE_VERSION=0.12.0/' .env
+new=$(sed 's/^FURNACE_VERSION=.*/FURNACE_VERSION=0.12.1/' .env) && printf '%s\n' "$new" > .env
 docker compose pull && docker compose up -d
 ```
 
+- The first line changes `FURNACE_VERSION`. Not `sed -i`: it fails ("Operation not permitted") in a locked folder.
 - The image comes from `ghcr.io/mahammadrahimov/furnace` (public, no login).
 - Before the new version starts, the container copies the database into `./data/version-backups/` (the newest 5).
-- When the leader is stopped, it first sends its last changes to the other host, then hands over the shared IP:
-  nothing is lost.
+- When the leader is stopped, it first sends its last changes to the other host: nothing is lost.
+- With keepalived in the container (the default), the other host takes the shared IP at once and stays the leader:
+  the roles swap. With `FURNACE_KEEPALIVED=external`, the host's keepalived gives the shared IP away only after its
+  health check fails for about 15 seconds: after a quick update the roles stay, and the shared IP does not answer
+  for a few seconds while the container starts again.
+- **A SOAR call can get no answer, or an error such as 502, for a few seconds** while a container restarts or the shared IP moves. Such a
+  call is not saved: send it again. A call with a success answer is saved. Sending a block twice is harmless.
 - **Going back:** the old version in `FURNACE_VERSION`, the same two commands. A copy is made then too.
-- **A host without internet:** download `furnace-image-0.12.0.tar.gz` from the releases page on another computer,
-  copy it, `docker load -i furnace-image-0.12.0.tar.gz`, change `.env`, then `docker compose up -d`.
+- **A host without internet:** download `furnace-image-0.12.1.tar.gz` from the releases page on another computer,
+  copy it, `docker load -i furnace-image-0.12.1.tar.gz`, change `.env`, then `docker compose up -d`.
+
+### 12.2.1 Put a database copy back (packages and Docker)
+
+
+Only if the data itself is wrong (going back to the old version keeps the data as it is). Everything changed after
+the copy was made is lost: blocks, whitelist changes, logins and tokens. Both servers end with the copy's data.
+
+1. **Stop Furnace on both servers**, the follower first:
+
+   ```bash
+   sudo systemctl stop keepalived furnace-replicate.timer furnace-api      # packages
+   cd ~/furnace && sudo docker compose stop                                 # Docker
+   ```
+
+2. **On one server** (the one that was the leader), put the copy in place of the database. The copies are named
+   with the date and time; take the one from before the update.
+
+   Packages:
+
+   ```bash
+   sudo ls -l /var/lib/furnace-upgrade/
+   cd /var/lib/furnace
+   sudo cp /var/lib/furnace-upgrade/COPY.db furnace.db.restore
+   sudo chown --reference=furnace.db furnace.db.restore
+   sudo chmod --reference=furnace.db furnace.db.restore
+   sudo rm -f furnace.db-wal furnace.db-shm
+   sudo mv furnace.db.restore furnace.db
+   sudo furnace rebuild
+   ```
+
+   Docker:
+
+   ```bash
+   cd ~/furnace/data
+   sudo ls -l version-backups/
+   sudo cp version-backups/COPY.db furnace.db.restore
+   sudo chown --reference=furnace.db furnace.db.restore
+   sudo chmod --reference=furnace.db furnace.db.restore
+   sudo rm -f furnace.db-wal furnace.db-shm
+   sudo mv furnace.db.restore furnace.db
+   ```
+
+   Remove `furnace.db-wal` and `furnace.db-shm`: they belong to the old database and must not be applied to the copy.
+
+3. **Start this server first** and wait until `Role:` says `leader`:
+
+   ```bash
+   sudo systemctl start furnace-api keepalived furnace-replicate.timer      # packages
+   sudo furnace status
+   cd ~/furnace && sudo docker compose start                                # Docker
+   sudo docker exec furnace furnace status
+   ```
+
+4. **Then start the other server** (the same start command). Within 20 seconds it gets a copy of the restored data
+   from the leader. Do not start it first: the server that starts first becomes the leader, and its data is copied
+   to the other one.
+
+5. Check both servers with `furnace status`. The firewalls download the restored lists at their next refresh.
 
 ### 12.3 The daily update check
 
@@ -1534,7 +1609,7 @@ names (GitHub sees the address that asks, as with any download). When a newer ve
 to the log (`journalctl -u furnace-update-check`; Docker: `docker logs furnace`), and `furnace status` shows:
 
 ```
-Updates:  A new version is available: Furnace 0.12.1 (this server has 0.12.0). ... Update: sudo furnace upgrade
+Updates:  A new version is available: Furnace 0.12.2 (this server has 0.12.1). ... Update: sudo furnace upgrade
 ```
 
 It never installs anything. Without internet it fails quietly and tries again the next day. **Turn it off:**
@@ -1680,6 +1755,11 @@ Be aware of these limits before you go live:
 
 - **0.12.0 on Debian and the Red Hat family.** 0.12.0 (the web interface, custom lists) was tested with the `.deb`
   on Ubuntu 24.04 and with Docker on two Ubuntu hosts. 0.11.0 was tested on all 11 systems.
+- **0.12.1 on Debian and the Red Hat family.** 0.12.1 was tested with the `.deb` on two Ubuntu 24.04 servers and with
+  Docker on two hosts (keepalived in the container and on the host), with data of a real user's size; the update
+  command also with the `.rpm` on AlmaLinux 9. A power-off in the middle of an update (the last copy that the new
+  package gives the running old version) was tested only on Ubuntu 24.04, not on the Red Hat family. A real power
+  cut was not tested: a container's power-off is a clean shutdown.
 - **The web interface in many browsers.** Every function of the page was tested through the calls the page makes;
   the page itself was checked by hand in one desktop browser.
 
