@@ -54,3 +54,31 @@ Description: Blocklist server that publishes IP and domain lists for firewalls
  .
  After the install, run: sudo furnace setup
 
+Package: furnace
+Architecture: all
+Version: 1:0.12.1
+Priority: optional
+Section: net
+Maintainer: Mahammad Rahimov <224394699+MahammadRahimov@users.noreply.github.com>
+Installed-Size: 5140
+Depends: python3 (>= 3.9), nginx, keepalived, openssl,
+ curl, openssh-server, openssh-client, sqlite3, ufw, iproute2, gzip, tar, util-linux, passwd
+Filename: pool/main/f/furnace/furnace_0.12.1_all.deb
+Size: 954716
+MD5sum: b56775c56ff6b266cf93ed4ea6b5f120
+SHA1: d075720c6252902fcc85377b9915f176a029acb4
+SHA256: 38fe96482ac691cf2361b373e555761ba29f75a4ac0f69c7f1dc15ec3d460fdf
+SHA512: f00f068ef72772f497e09468956f7c7d17003db9e39d570017746f7c3c908c7dcfa2f3e579edbdf1415ef5462a32e9d1acba6343b9b929821ccd4c9f37df854a
+Homepage: https://github.com/MahammadRahimov/furnace-releases
+Description: Blocklist server that publishes IP and domain lists for firewalls
+ Furnace keeps a blocklist of IPs and domains. A SOAR, a script or a UI adds
+ and removes entries through an HTTPS API with a token. A firewall downloads
+ the lists as plain text files (Palo Alto: External Dynamic Lists, EDLs) with
+ a login. Two servers share one IP address with keepalived, and
+ the leader copies its database to the follower every minute.
+ .
+ Flask and gunicorn are bundled inside the package, so it works the same on
+ every supported system.
+ .
+ After the install, run: sudo furnace setup
+
